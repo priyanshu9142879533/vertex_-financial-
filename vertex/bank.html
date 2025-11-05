@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Bank System</title>
+    <style>
+        body {
+            background: linear-gradient(120deg, #e0eafc 0%, #cfdef3 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        #bank-app {
+            background: #fff;
+            padding: 2.5rem 2.5rem 2rem 2.5rem;
+            border-radius: 18px;
+            box-shadow: 0 8px 32px rgba(44, 62, 80, 0.12);
+            width: 370px;
+            min-height: 400px;
+            position: relative;
+            transition: box-shadow 0.2s;
+        }
+        #bank-app:focus-within {
+            box-shadow: 0 12px 40px rgba(44, 62, 80, 0.18);
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            margin-bottom: 1.2rem;
+        }
+        .logo {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2980b9 60%, #6dd5fa 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 1.5rem;
+            font-weight: bold;
+            box-shadow: 0 2px 8px rgba(41,128,185,0.12);
+        }
+        .bank-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #2c3e50;
+            letter-spacing: 1px;
+        }
+        .menu-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.7rem;
+            color: #2980b9;
+            letter-spacing: 0.5px;
+        }
+        .output {
+            background: #f4faff;
+            border-radius: 6px;
+            padding: 0.8rem 1rem;
+            margin-bottom: 1rem;
+            min-height: 40px;
+            color: #333;
+            font-size: 1rem;
+            box-shadow: 0 1px 4px rgba(41,128,185,0.04);
+            transition: background 0.2s;
+        }
+        .output.success {
+            background: #e6f9e6;
+            color: #207a3c;
+        }
+        .output.error {
+            background: #ffeaea;
+            color: #b90000;
+        }
+        .input-group {
+            margin-bottom: 1.1rem;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.3rem;
+            color: #555;
+            font-size: 0.98rem;
+        }
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 0.55rem 0.7rem;
+            border: 1.5px solid #cfd8dc;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border 0.2s, box-shadow 0.2s;
+            outline: none;
+        }
+        input[type="text"]:focus, input[type="number"]:focus {
+            border: 1.5px solid #2980b9;
+            box-shadow: 0 0 0 2px #e0eafc;
+        }
+        button {
+            background: linear-gradient(90deg, #2980b9 60%, #6dd5fa 100%);
+            color: #fff;
+            border: none;
+            padding: 0.6rem 1.3rem;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            margin-right: 0.5rem;
+            margin-bottom: 0.2rem;
+            box-shadow: 0 1px 4px rgba(41,128,185,0.08);
+            transition: background 0.2s, transform 0.1s;
+        }
+        button:hover:not(:disabled), button:focus-visible:not(:disabled) {
+            background: linear-gradient(90deg, #2573a6 60%, #4fc3f7 100%);
+            transform: translateY(-2px) scale(1.03);
+        }
+        button:disabled {
+            background: #b0bec5;
+            cursor: not-allowed;
+        }
+        .menu-btns {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0,0,0,0);
+            border: 0;
+        }
+        .account-details-card {
+            background: #f8fbff;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(41,128,185,0.07);
+            padding: 1.2rem 1.3rem 1rem 1.3rem;
+            margin-bottom: 1.2rem;
+            font-size: 1.04rem;
+            color: #2c3e50;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .details-title {
+            font-weight: 600;
+            font-size: 1.13rem;
+            margin-bottom: 0.7rem;
+            color: #2980b9;
+            letter-spacing: 0.5px;
+        }
+        .details-row {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #e3eaf2;
+            padding: 0.3rem 0;
+        }
+        .details-row.total {
+            font-weight: 600;
+            color: #207a3c;
+            border-bottom: none;
+            padding-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div id="bank-app" tabindex="-1">
+        <div class="header">
+            <div class="logo" aria-label="Bank Logo">🏦</div>
+            <span class="bank-title">Blanking System</span>
+        </div>
+        <div class="menu-title" id="menu-title">BANK SYSTEM MENU</div>
+        <div class="output" id="output" aria-live="polite"></div>
+        <div id="menu"></div>
+    </div>
+    <script>
+        let accounts = {};
+        let currentUser = null;
+        const output = document.getElementById('output');
+        const menu = document.getElementById('menu');
+        const menuTitle = document.getElementById('menu-title');
+        const bankApp = document.getElementById('bank-app');
+
+        function setOutput(msg, type = '') {
+            output.textContent = msg;
+            output.className = 'output' + (type ? ' ' + type : '');
+        }
+
+        function clearOutput() {
+            setOutput('');
+        }
+
+        function showMainMenu() {
+            menuTitle.textContent = '------ BANK SYSTEM MENU ------';
+            clearOutput();
+            menu.innerHTML = `
+                <div class="menu-btns">
+                    <button id="createAccBtn">1. Create Account</button>
+                    <button id="loginBtn">2. Login to Account</button>
+                    <button id="exitBtn">3. Exit</button>
+                </div>
+            `;
+            document.getElementById('createAccBtn').addEventListener('click', showCreateAccount);
+            document.getElementById('loginBtn').addEventListener('click', showLogin);
+            document.getElementById('exitBtn').addEventListener('click', () => {
+                setOutput('Thank you for using BlueWave Bank!', 'success');
+                menu.innerHTML = '';
+            });
+        }
+
+        function showCreateAccount() {
+            menuTitle.textContent = 'Create Account';
+            clearOutput();
+            menu.innerHTML = `
+                <form id="createAccForm" autocomplete="off">
+                    <div class="input-group">
+                        <label for="accNum">Enter Account Number:</label>
+                        <input type="text" id="accNum" required aria-required="true" />
+                    </div>
+                    <div class="input-group">
+                        <label for="accName">Enter Account Holder Name:</label>
+                        <input type="text" id="accName" required aria-required="true" />
+                    </div>
+                    <div class="input-group">
+                        <label for="accPin">Set 4-digit PIN:</label>
+                        <input type="password" id="accPin" required aria-required="true" pattern="\\d{4}" maxlength="4" minlength="4" inputmode="numeric" autocomplete="new-password" />
+                    </div>
+                    <button type="submit">Create</button>
+                    <button type="button" id="backBtn">Back</button>
+                </form>
+            `;
+            document.getElementById('backBtn').addEventListener('click', showMainMenu);
+            document.getElementById('createAccForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const accNum = document.getElementById('accNum').value.trim();
+                const accName = document.getElementById('accName').value.trim();
+                const accPin = document.getElementById('accPin').value.trim();
+                if (!accNum || !accName || !accPin) {
+                    setOutput('Please fill all fields.', 'error');
+                    return;
+                }
+                if (!/^\d{4}$/.test(accPin)) {
+                    setOutput('PIN must be a 4-digit number.', 'error');
+                    return;
+                }
+                if (accounts[accNum]) {
+                    setOutput('Account number already exists!', 'error');
+                    return;
+                }
+                accounts[accNum] = {
+                    name: accName,
+                    pin: accPin,
+                    balance: 0,
+                    fd: 0
+                };
+                setOutput('Account created successfully.', 'success');
+                setTimeout(showMainMenu, 1200);
+            });
+            document.getElementById('accNum').focus();
+        }
+
+        function showLogin() {
+            menuTitle.textContent = 'Login to Account';
+            clearOutput();
+            menu.innerHTML = `
+                <form id="loginForm" autocomplete="off">
+                    <div class="input-group">
+                        <label for="loginAccNum">Enter Account Number:</label>
+                        <input type="text" id="loginAccNum" required aria-required="true" />
+                    </div>
+                    <div class="input-group">
+                        <label for="loginPin">Enter 4-digit PIN:</label>
+                        <input type="password" id="loginPin" required aria-required="true" pattern="\\d{4}" maxlength="4" minlength="4" inputmode="numeric" autocomplete="current-password" />
+                    </div>
+                    <button type="submit">Login</button>
+                    <button type="button" id="backBtn">Back</button>
+                </form>
+            `;
+            document.getElementById('backBtn').addEventListener('click', showMainMenu);
+            document.getElementById('loginForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const accNum = document.getElementById('loginAccNum').value.trim();
+                const pin = document.getElementById('loginPin').value.trim();
+                if (!accounts[accNum]) {
+                    setOutput('Account not found!', 'error');
+                    return;
+                }
+                if (accounts[accNum].pin !== pin) {
+                    setOutput('Incorrect PIN.', 'error');
+                    return;
+                }
+                currentUser = accNum;
+                showAccountMenu();
+            });
+            document.getElementById('loginAccNum').focus();
+        }
+
+        function showAccountMenu() {
+            const user = accounts[currentUser];
+            menuTitle.textContent = `--- Welcome ${user.name} ---`;
+            clearOutput();
+            menu.innerHTML = `
+                <div class="menu-btns">
+                    <button id="depositBtn">1. Deposit</button>
+                    <button id="withdrawBtn">2. Withdraw</button>
+                    <button id="fdBtn">3. Create Fixed Deposit</button>
+                    <button id="detailsBtn">4. Show Account Details</button>
+                    <button id="logoutBtn">5. Logout</button>
+                </div>
+            `;
+            document.getElementById('depositBtn').addEventListener('click', showDeposit);
+            document.getElementById('withdrawBtn').addEventListener('click', showWithdraw);
+            document.getElementById('fdBtn').addEventListener('click', showFD);
+            document.getElementById('detailsBtn').addEventListener('click', showDetails);
+            document.getElementById('logoutBtn').addEventListener('click', () => {
+                currentUser = null;
+                setOutput('Logged out.', 'success');
+                setTimeout(showMainMenu, 1000);
+            });
+        }
+
+        function showDeposit() {
+            menuTitle.textContent = 'Deposit';
+            clearOutput();
+            menu.innerHTML = `
+                <form id="depositForm" autocomplete="off">
+                    <div class="input-group">
+                        <label for="depAmt">Enter amount to deposit:</label>
+                        <input type="number" id="depAmt" min="1" required aria-required="true" />
+                    </div>
+                    <button type="submit">Deposit</button>
+                    <button type="button" id="backBtn">Back</button>
+                </form>
+            `;
+            document.getElementById('backBtn').addEventListener('click', showAccountMenu);
+            document.getElementById('depositForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const amt = parseFloat(document.getElementById('depAmt').value);
+                if (amt <= 0 || isNaN(amt)) {
+                    setOutput('Enter a valid amount.', 'error');
+                    return;
+                }
+                accounts[currentUser].balance += amt;
+                setOutput(`Deposited Rs.${amt.toFixed(1)}`, 'success');
+                setTimeout(showAccountMenu, 1200);
+            });
+            document.getElementById('depAmt').focus();
+        }
+
+        function showWithdraw() {
+            menuTitle.textContent = 'Withdraw';
+            clearOutput();
+            menu.innerHTML = `
+                <form id="withdrawForm" autocomplete="off">
+                    <div class="input-group">
+                        <label for="withAmt">Enter amount to withdraw:</label>
+                        <input type="number" id="withAmt" min="1" required aria-required="true" />
+                    </div>
+                    <button type="submit">Withdraw</button>
+                    <button type="button" id="backBtn">Back</button>
+                </form>
+            `;
+            document.getElementById('backBtn').addEventListener('click', showAccountMenu);
+            document.getElementById('withdrawForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const amt = parseFloat(document.getElementById('withAmt').value);
+                if (amt <= 0 || isNaN(amt)) {
+                    setOutput('Enter a valid amount.', 'error');
+                    return;
+                }
+                if (accounts[currentUser].balance < amt) {
+                    setOutput('Insufficient balance!', 'error');
+                    return;
+                }
+                accounts[currentUser].balance -= amt;
+                setOutput(`Withdrawn Rs.${amt.toFixed(1)}`, 'success');
+                setTimeout(showAccountMenu, 1200);
+            });
+            document.getElementById('withAmt').focus();
+        }
+
+        function showFD() {
+            menuTitle.textContent = 'Create Fixed Deposit';
+            clearOutput();
+            menu.innerHTML = `
+                <form id="fdForm" autocomplete="off">
+                    <div class="input-group">
+                        <label for="fdAmt">Enter amount for FD:</label>
+                        <input type="number" id="fdAmt" min="1" required aria-required="true" />
+                    </div>
+                    <button type="submit">Create FD</button>
+                    <button type="button" id="backBtn">Back</button>
+                </form>
+            `;
+            document.getElementById('backBtn').addEventListener('click', showAccountMenu);
+            document.getElementById('fdForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const amt = parseFloat(document.getElementById('fdAmt').value);
+                if (amt <= 0 || isNaN(amt)) {
+                    setOutput('Enter a valid amount.', 'error');
+                    return;
+                }
+                if (accounts[currentUser].balance < amt) {
+                    setOutput('Insufficient balance!', 'error');
+                    return;
+                }
+                accounts[currentUser].balance -= amt;
+                accounts[currentUser].fd += amt;
+                setOutput(`Fixed Deposit created: Rs.${amt.toFixed(1)}`, 'success');
+                setTimeout(showAccountMenu, 1200);
+            });
+            document.getElementById('fdAmt').focus();
+        }
+
+        function showDetails() {
+            const acc = accounts[currentUser];
+            const total = acc.balance + acc.fd;
+            setOutput('', '');
+            menu.innerHTML = `
+                <div class="account-details-card">
+                    <div class="details-title">Account Details</div>
+                    <div class="details-row"><span>Account Number:</span> <span>${currentUser}</span></div>
+                    <div class="details-row"><span>Name:</span> <span>${acc.name}</span></div>
+                    <div class="details-row"><span>Available Balance:</span> <span>Rs.${acc.balance.toFixed(1)}</span></div>
+                    <div class="details-row"><span>Fixed Deposit:</span> <span>Rs.${acc.fd.toFixed(1)}</span></div>
+                    <div class="details-row total"><span>Total Balance:</span> <span>Rs.${total.toFixed(1)}</span></div>
+                </div>
+                <button id="backBtn">Back</button>
+            `;
+            document.getElementById('backBtn').addEventListener('click', showAccountMenu);
+        }
+
+        // Accessibility: focus main app on load
+        window.onload = function() {
+            bankApp.focus();
+            showMainMenu();
+        };
+    </script>
+</body>
+</html> 
